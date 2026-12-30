@@ -112,6 +112,7 @@ const GROUPS = [
   ["boat", "Boats", "Boats", "Deckhand and crew work where you live on board or on site."],
   ["farm", "Farms", "Farms", "Farm, station and orchard work with somewhere to live."],
   ["office", "Office", "Office and front desk", "Desk and admin jobs that come with a room."],
+  ["sales", "Sales", "Sales and office jobs", "Normal sales, office and customer jobs. The ones you do from home say Remote; the rest say if a room comes with it."],
   ["tech", "Tech", "Coding and tech", "Remote and IT work. Most of these you apply for online."],
   ["cold", "Cold calls", "Cold calls", "Outback pubs nobody has asked yet. Ask: are you after any live-in staff? I can start next week."],
   ["noroom", "No room", "Old offers with no room", "Offers from your email where no room comes with the job, mostly in Sydney. Only ring these if you find somewhere to stay."]
@@ -128,7 +129,9 @@ try { const f = localStorage.getItem(STORE + "-filter"); if (f) filter = f; hide
       if (localStorage.getItem(STORE + "-how") === "closed") $("how").open = false; } catch (e) {}
 $("how").addEventListener("toggle", () => { try { localStorage.setItem(STORE + "-how", $("how").open ? "open" : "closed"); } catch (e) {} });
 
-const telOf = p => { const d = String(p || "").replace(/[^0-9]/g, ""); if (!d) return ""; return /^1[38]00/.test(d) || /^13\d{4}$/.test(d) ? d : "+61" + d.replace(/^0/, ""); };
+const telOf = p => { const s = String(p || "").trim(), d = s.replace(/[^0-9]/g, ""); if (!d) return "";
+  if (s.startsWith("+")) return "+" + d;  // already has a country code (+61, +66, +64)
+  return /^1[38]00/.test(d) || /^13\d{4}$/.test(d) ? d : "+61" + d.replace(/^0/, ""); };
 const safeUrl = u => (typeof u === "string" && u.startsWith("https://")) ? u : "";
 const b64u = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); s += "=".repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
 
