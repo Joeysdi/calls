@@ -61,6 +61,7 @@ section h2 .n { font: 600 15px/1 var(--body); color: var(--muted); font-variant-
 .badge { font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
 .badge.wait { background: var(--wait-bg); color: var(--wait); }
 .badge.mail { background: var(--mail-bg); color: var(--mail); }
+.badge.order { background: var(--go); color: var(--go-ink); font-size: 14px; letter-spacing: 0; }
 .where { color: var(--muted); font-size: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .clock { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--done); }
@@ -92,7 +93,7 @@ section h2 .n { font: 600 15px/1 var(--body); color: var(--muted); font-variant-
 
   <details class="how" id="how" open>
     <summary>How to ring them</summary>
-    <p>Tap <b>Call</b> to ring. Each card shows the time where they are, with a green dot when it's a good time to ring.</p>
+    <p>Start with <b>Call first</b>, from number 1 down. Tap <b>Call</b> to ring. Each card shows the time where they are, with a green dot when it's a good time to ring.</p>
     <p class="say"><b>What to say:</b> "Hi, it's Joseph Heffernan. I emailed about live-in work. Is the job still going? I can start next week. I don't have a car, so a room on site would be great."</p>
     <p>Tick <b>Called</b> after each call and jot down what they said. Ticks and notes stay on this phone.</p>
     <p class="note">Bar jobs in Queensland need a Queensland RSA (yours is from NSW). It's a short online course, about $50 to $90, and you can finish it in a few hours.</p>
@@ -104,7 +105,8 @@ section h2 .n { font: 600 15px/1 var(--body); color: var(--muted); font-variant-
 
 <script>
 const GROUPS = [
-  ["waiting", "Waiting", "They're waiting for you", "Ring these first. They wrote back or offered you work."],
+  ["first", "Call first", "Call these first, in this order", "Ranked by how likely they are to give you a job with a room from next week. Start at number 1. New replies go to the very top."],
+  ["waiting", "Waiting", "They're waiting for you", "They wrote back or offered you work."],
   ["offers", "Old offers", "Old offers from your email", "People who offered work or wanted to talk before. Ask if the job is still going."],
   ["nonkitchen", "Not kitchen", "Not in the kitchen", "Bar, housekeeping, grounds, farm and station work, all with a room."],
   ["boat", "Boats", "Boats", "Deckhand and crew work where you live on board or on site."],
@@ -158,7 +160,7 @@ function buildSections() {
 
 function makeCard(id) {
   const c = document.createElement("article"); c.className = "card"; c.dataset.id = id;
-  c.innerHTML = '<div class="head"><h3 class="name"></h3><div class="badges"><span class="badge wait" hidden>Waiting</span><span class="badge mail" hidden>Emailed</span></div></div>' +
+  c.innerHTML = '<div class="head"><h3 class="name"></h3><div class="badges"><span class="badge order" hidden></span><span class="badge wait" hidden>Waiting</span><span class="badge mail" hidden>Emailed</span></div></div>' +
     '<div class="where"><span class="place"></span><span class="clock" hidden><span class="dot"></span><span class="time"></span></span></div>' +
     '<p class="who" hidden></p><p class="what"></p><p class="note" hidden></p><p class="mailed" hidden></p>' +
     '<div class="phone" hidden><a class="call">Call</a><span class="num"></span><button class="btn copy" type="button">Copy</button></div>' +
@@ -191,7 +193,9 @@ function fill(c, L) {
   c.querySelector(".what").textContent = L.what || "";
   set(".note", L.note);
   set(".mailed", L.emailed);
-  c.querySelector(".badge.wait").hidden = !L.hot;
+  const ord = c.querySelector(".badge.order"), first = Number(L.first) || 0;
+  ord.hidden = !first; ord.textContent = first ? (first < 1 ? "New" : "#" + first) : "";
+  c.querySelector(".badge.wait").hidden = !L.hot || !!first;
   c.querySelector(".badge.mail").hidden = !L.emailed;
   const tel = telOf(L.phone), ph = c.querySelector(".phone:not(.textrow)");
   ph.hidden = !tel;
@@ -209,9 +213,10 @@ function fill(c, L) {
 function render() {
   for (const [id, c] of cards) if (!leads.has(id)) { c.remove(); cards.delete(id); }
   const byGroup = new Map(GROUPS.map(g => [g[0], []]));
-  for (const [id, L] of leads) (byGroup.get(L.group) || byGroup.get("cold")).push([id, L]);
+  for (const [id, L] of leads) (byGroup.get(Number(L.first) > 0 ? "first" : L.group) || byGroup.get("cold")).push([id, L]);
   for (const [g, list] of byGroup) {
-    list.sort((a, b) => (b[1].hot ? 1 : 0) - (a[1].hot ? 1 : 0) || (a[1].rank ?? 999) - (b[1].rank ?? 999) || String(a[1].name).localeCompare(String(b[1].name)));
+    if (g === "first") list.sort((a, b) => Number(a[1].first) - Number(b[1].first));
+    else list.sort((a, b) => (b[1].hot ? 1 : 0) - (a[1].hot ? 1 : 0) || (a[1].rank ?? 999) - (b[1].rank ?? 999) || String(a[1].name).localeCompare(String(b[1].name)));
     const grid = sections.get(g).grid;
     list.forEach(([id, L], i) => {
       const c = cards.get(id) || makeCard(id);
