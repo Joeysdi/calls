@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Who to Call</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: one column of call cards on a phone, a 2 to 3 column grid on a PC, with a sticky row of filters on top. */
+:root {
+  --bg: #eef2f0; --card: #ffffff; --ink: #15201b; --muted: #55635c; --line: #d6dfda;
+  --go: #0a7a58; --go-ink: #ffffff; --wait: #b4440d; --wait-bg: #fcebe1; --mail: #2f5f8f; --mail-bg: #e6eef7;
+  --done: #87938d; --chip: #e0e8e4; --chip-on: #15201b; --chip-on-ink: #ffffff; --focus: #1d5fd1;
+  --good: #128a5e; --ok: #b7791f; --late: #a33a3a;
+  --display: "Barlow Semi Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1311; --card: #17201c; --ink: #e6eee9; --muted: #9aaaa2; --line: #27332d;
+    --go: #2fbf8c; --go-ink: #06130d; --wait: #f29a5e; --wait-bg: #2e1e14; --mail: #8db8e6; --mail-bg: #17283a;
+    --done: #66736d; --chip: #1f2a25; --chip-on: #e6eee9; --chip-on-ink: #0e1311; --focus: #7aa7ff;
+    --good: #3ccf95; --ok: #e5b04f; --late: #ef7d7d; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--body); }
+[hidden] { display: none !important; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; padding-block: 0 56px; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--bg); padding-top: calc(env(safe-area-inset-top, 0px) + 8px); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.hdr { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.brand { font: 700 24px/1 var(--display); letter-spacing: .01em; }
+.live { color: var(--muted); font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block: 2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; border: 0; border-radius: 999px; padding: 9px 14px; background: var(--chip); color: var(--ink); font: 600 14px/1 var(--body); cursor: pointer; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); }
+.chip .n { font-variant-numeric: tabular-nums; opacity: .75; margin-left: 4px; }
+.how { margin-block: 14px 4px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding-inline: 16px; padding-block: 4px; }
+.how summary { cursor: pointer; font: 600 18px/1.3 var(--display); padding-block: 10px; }
+.how p { margin: 0 0 10px; max-width: 68ch; }
+.say { font-size: 17px; }
+.status { color: var(--muted); font-size: 15px; margin-block: 14px 0; }
+section { margin-top: 26px; }
+section h2 { font: 700 24px/1.15 var(--display); margin: 0; text-wrap: balance; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+section h2 .n { font: 600 15px/1 var(--body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.gsub { color: var(--muted); margin: 4px 0 12px; max-width: 68ch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.card.hot { border-color: var(--wait); }
+.card.done { opacity: .6; }
+.head { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+.name { font: 700 21px/1.15 var(--display); margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.badge { font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+.badge.wait { background: var(--wait-bg); color: var(--wait); }
+.badge.mail { background: var(--mail-bg); color: var(--mail); }
+.where { color: var(--muted); font-size: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.clock { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--done); }
+.dot.good { background: var(--good); } .dot.ok { background: var(--ok); } .dot.late { background: var(--late); }
+.who, .what, .note, .mailed { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.what { font-size: 16px; }
+.note { font-size: 14px; color: var(--muted); }
+.mailed { font-size: 13px; color: var(--mail); }
+.phone { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.call { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding-inline: 22px; border-radius: 999px; background: var(--go); color: var(--go-ink); font: 700 18px/1 var(--body); text-decoration: none; }
+.num { font: 700 19px/1.2 var(--body); font-variant-numeric: tabular-nums; }
+.btn { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 10px 14px; font: 600 14px/1 var(--body); cursor: pointer; }
+.applylink { color: var(--mail); font-weight: 700; overflow-wrap: anywhere; }
+.foot { display: flex; gap: 10px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.foot label { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; cursor: pointer; min-height: 40px; }
+.foot input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--go); }
+.said { flex: 1; min-width: 0; width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 10px; font: 16px/1.3 var(--body); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (min-width: 720px) { .wrap { padding-inline: 24px; } }
+@media (prefers-reduced-motion: no-preference) { .card { transition: opacity .2s ease; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="hdr"><span class="brand">Who to call</span><span class="live" id="live">Opening your list</span></div>
+    <div class="chips" id="chips" role="toolbar" aria-label="Show"></div>
+  </div>
+
+  <details class="how" id="how" open>
+    <summary>How to ring them</summary>
+    <p>Tap <b>Call</b> to ring. Each card shows the time where they are, with a green dot when it's a good time to ring.</p>
+    <p class="say"><b>What to say:</b> "Hi, it's Joseph Heffernan. I emailed about live-in work. Is the job still going? I can start next week. I don't have a car, so a room on site would be great."</p>
+    <p>Tick <b>Called</b> after each call and jot down what they said. Ticks and notes stay on this phone.</p>
+    <p class="note">Bar jobs in Queensland need a Queensland RSA (yours is from NSW). It's a short online course, about $50 to $90, and you can finish it in a few hours.</p>
+  </details>
+
+  <p class="status" id="status" role="status">Opening your call list.</p>
+  <div id="lists"></div>
+</div>
+
+<script>
+const GROUPS = [
+  ["waiting", "Waiting", "They're waiting for you", "Ring these first. They wrote back or offered you work."],
+  ["offers", "Old offers", "Old offers from your email", "People who offered work or wanted to talk before. Ask if the job is still going."],
+  ["nonkitchen", "Not kitchen", "Not in the kitchen", "Bar, housekeeping, grounds, farm and station work, all with a room."],
+  ["boat", "Boats", "Boats", "Deckhand and crew work where you live on board or on site."],
+  ["farm", "Farms", "Farms", "Farm, station and orchard work with somewhere to live."],
+  ["office", "Office", "Office and front desk", "Desk and admin jobs that come with a room."],
+  ["tech", "Tech", "Coding and tech", "Remote and IT work. Most of these you apply for online."],
+  ["cold", "Cold calls", "Cold calls", "Outback pubs nobody has asked yet. Ask: are you after any live-in staff? I can start next week."]
+];
+const TZ = { QLD: "Australia/Brisbane", NSW: "Australia/Sydney", ACT: "Australia/Sydney", VIC: "Australia/Melbourne", TAS: "Australia/Hobart",
+             SA: "Australia/Adelaide", NT: "Australia/Darwin", WA: "Australia/Perth" };
+const STORE = "who-to-call-v1";
+const $ = id => document.getElementById(id);
+let leads = new Map(), calls = {}, filter = "all", hideCalled = false;
+const cards = new Map(), sections = new Map();
+
+try { calls = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (e) { calls = {}; }
+try { const f = localStorage.getItem(STORE + "-filter"); if (f) filter = f; hideCalled = localStorage.getItem(STORE + "-hide") === "1";
+      if (localStorage.getItem(STORE + "-how") === "closed") $("how").open = false; } catch (e) {}
+$("how").addEventListener("toggle", () => { try { localStorage.setItem(STORE + "-how", $("how").open ? "open" : "closed"); } catch (e) {} });
+
+const telOf = p => { const d = String(p || "").replace(/[^0-9]/g, ""); if (!d) return ""; return /^1[38]00/.test(d) || /^13\d{4}$/.test(d) ? d : "+61" + d.replace(/^0/, ""); };
+const safeUrl = u => (typeof u === "string" && u.startsWith("https://")) ? u : "";
+const b64u = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); s += "=".repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+
+function saveCalls() { try { localStorage.setItem(STORE, JSON.stringify(calls)); } catch (e) {} }
+
+function buildChips() {
+  const box = $("chips");
+  const mk = (key, label) => { const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.key = key;
+    const t = document.createElement("span"); t.textContent = label; const n = document.createElement("span"); n.className = "n"; b.append(t, n);
+    b.addEventListener("click", () => { if (key === "hide") { hideCalled = !hideCalled; try { localStorage.setItem(STORE + "-hide", hideCalled ? "1" : "0"); } catch (e) {} }
+      else { filter = key; try { localStorage.setItem(STORE + "-filter", key); } catch (e) {} } apply(); });
+    box.appendChild(b); };
+  mk("all", "All");
+  GROUPS.forEach(([key, short]) => mk(key, short));
+  mk("hide", "Hide called");
+}
+
+function buildSections() {
+  const root = $("lists");
+  GROUPS.forEach(([key, , title, sub]) => {
+    const sec = document.createElement("section"); sec.hidden = true;
+    const h = document.createElement("h2"); const t = document.createElement("span"); t.textContent = title; const n = document.createElement("span"); n.className = "n"; h.append(t, n);
+    const p = document.createElement("p"); p.className = "gsub"; p.textContent = sub;
+    const grid = document.createElement("div"); grid.className = "grid";
+    sec.append(h, p, grid); root.appendChild(sec);
+    sections.set(key, { sec, grid, count: n });
+  });
+}
+
+function makeCard(id) {
+  const c = document.createElement("article"); c.className = "card"; c.dataset.id = id;
+  c.innerHTML = '<div class="head"><h3 class="name"></h3><div class="badges"><span class="badge wait" hidden>Waiting</span><span class="badge mail" hidden>Emailed</span></div></div>' +
+    '<div class="where"><span class="place"></span><span class="clock" hidden><span class="dot"></span><span class="time"></span></span></div>' +
+    '<p class="who" hidden></p><p class="what"></p><p class="note" hidden></p><p class="mailed" hidden></p>' +
+    '<div class="phone" hidden><a class="call">Call</a><span class="num"></span><button class="btn copy" type="button">Copy</button></div>' +
+    '<div class="phone textrow" hidden><button class="btn copytext" type="button">Copy the text message</button></div>' +
+    '<a class="applylink" target="_blank" rel="noopener noreferrer" hidden>Open the ad or apply</a>' +
+    '<div class="foot"><label><input type="checkbox" class="called"> Called</label><input class="said" type="text" placeholder="What did they say?"></div>';
+  const box = c.querySelector(".called"), said = c.querySelector(".said");
+  box.id = "called-" + id; said.id = "said-" + id;
+  box.addEventListener("change", () => { calls[id] = Object.assign({}, calls[id], { called: box.checked, at: new Date().toISOString() }); saveCalls(); c.classList.toggle("done", box.checked); apply(); });
+  said.addEventListener("change", () => { calls[id] = Object.assign({}, calls[id], { said: said.value.slice(0, 500), at: new Date().toISOString() }); saveCalls(); });
+  c.querySelector(".copy").addEventListener("click", e => copy(leads.get(id)?.phone || "", e.currentTarget));
+  c.querySelector(".copytext").addEventListener("click", e => copy(leads.get(id)?.text || "", e.currentTarget));
+  cards.set(id, c);
+  return c;
+}
+
+async function copy(text, btn) {
+  const old = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); btn.textContent = "Copied"; } catch (e2) { btn.textContent = "Copy didn't work"; } ta.remove(); }
+  setTimeout(() => { btn.textContent = old; }, 1800);
+}
+
+function fill(c, L) {
+  const set = (sel, v) => { const el = c.querySelector(sel); el.textContent = v || ""; el.hidden = !v; };
+  c.querySelector(".name").textContent = L.name || "";
+  c.querySelector(".place").textContent = L.where || "";
+  set(".who", L.who ? "Ask for " + L.who : "");
+  c.querySelector(".what").textContent = L.what || "";
+  set(".note", L.note);
+  set(".mailed", L.emailed);
+  c.querySelector(".badge.wait").hidden = !L.hot;
+  c.querySelector(".badge.mail").hidden = !L.emailed;
+  const tel = telOf(L.phone), ph = c.querySelector(".phone:not(.textrow)");
+  ph.hidden = !tel;
+  if (tel) { c.querySelector(".call").href = "tel:" + tel; c.querySelector(".num").textContent = L.phone; }
+  c.querySelector(".textrow").hidden = !L.text;
+  const a = c.querySelector(".applylink"), u = safeUrl(L.link); a.hidden = !u; if (u) a.href = u;
+  c.classList.toggle("hot", !!L.hot);
+  c.dataset.tz = L.tz || TZ[L.state] || "";
+  const st = calls[c.dataset.id] || {}, box = c.querySelector(".called"), said = c.querySelector(".said");
+  if (document.activeElement !== box) box.checked = !!st.called;
+  if (document.activeElement !== said) said.value = st.said || "";
+  c.classList.toggle("done", !!st.called);
+}
+
+function render() {
+  for (const [id, c] of cards) if (!leads.has(id)) { c.remove(); cards.delete(id); }
+  const byGroup = new Map(GROUPS.map(g => [g[0], []]));
+  for (const [id, L] of leads) (byGroup.get(L.group) || byGroup.get("cold")).push([id, L]);
+  for (const [g, list] of byGroup) {
+    list.sort((a, b) => (b[1].hot ? 1 : 0) - (a[1].hot ? 1 : 0) || (a[1].rank ?? 999) - (b[1].rank ?? 999) || String(a[1].name).localeCompare(String(b[1].name)));
+    const grid = sections.get(g).grid;
+    list.forEach(([id, L], i) => {
+      const c = cards.get(id) || makeCard(id);
+      fill(c, L);
+      if (grid.children[i] !== c && !c.contains(document.activeElement)) grid.insertBefore(c, grid.children[i] || null);
+    });
+  }
+  tick(); apply();
+}
+
+function apply() {
+  let shown = 0;
+  const counts = {};
+  for (const [g, { sec, grid, count }] of sections) {
+    let n = 0, vis = 0;
+    for (const c of grid.children) {
+      n++;
+      const hide = (hideCalled && calls[c.dataset.id]?.called) || (filter !== "all" && filter !== g);
+      c.hidden = !!hide; if (!hide) vis++;
+    }
+    counts[g] = n; count.textContent = n ? String(n) : "";
+    sec.hidden = vis === 0; shown += vis;
+  }
+  for (const b of $("chips").children) {
+    const k = b.dataset.key;
+    b.setAttribute("aria-pressed", String(k === "hide" ? hideCalled : k === filter));
+    b.querySelector(".n").textContent = k === "all" ? String(leads.size || "") : k === "hide" ? String(Object.values(calls).filter(x => x && x.called).length || "") : String(counts[k] || "");
+  }
+  if (leads.size) {
+    const st = $("status");
+    if (shown === 0) { st.hidden = false; st.textContent = "Nothing to show with these filters. Tap All, or turn off Hide called."; }
+    else st.hidden = true;
+  }
+}
+
+function tick() {
+  const now = new Date();
+  for (const c of cards.values()) {
+    const tz = c.dataset.tz, clock = c.querySelector(".clock");
+    if (!tz) { clock.hidden = true; continue; }
+    try {
+      const hm = new Intl.DateTimeFormat("en-AU", { timeZone: tz, hour: "numeric", minute: "2-digit", hour12: true }).format(now);
+      const h = Number(new Intl.DateTimeFormat("en-AU", { timeZone: tz, hour: "numeric", hour12: false }).format(now)) % 24;
+      const m = Number(new Intl.DateTimeFormat("en-AU", { timeZone: tz, minute: "numeric" }).format(now));
+      const t = h + m / 60, dot = clock.querySelector(".dot");
+      const good = t >= 9 && t < 20, ok = (t >= 7.5 && t < 9) || (t >= 20 && t < 21);
+      dot.className = "dot " + (good ? "good" : ok ? "ok" : "late");
+      dot.title = good ? "Good time to ring" : ok ? "A bit early or late" : "Too early or too late";
+      clock.querySelector(".time").textContent = hm.replace(/\s/g, " ") + " there";
+      clock.hidden = false;
+    } catch (e) { clock.hidden = true; }
+  }
+}
+
+async function load() {
+  const k = (location.hash || "").replace(/^#/, "").replace(/^k=/, "");
+  if (!k) { $("status").textContent = "This list needs your full link (the one with the # part at the end). Open the link Claude sent you."; $("live").textContent = ""; return; }
+  try {
+    const key = await crypto.subtle.importKey("raw", b64u(k), "AES-GCM", false, ["decrypt"]);
+    const res = await fetch("data.enc?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("fetch " + res.status);
+    const box = await res.json();
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64u(box.iv) }, key, b64u(box.ct));
+    const data = JSON.parse(new TextDecoder().decode(pt));
+    leads = new Map((data.leads || []).map(L => [L.id, L]));
+    $("live").textContent = leads.size + " numbers" + (data.updated ? ", updated " + data.updated : "");
+    render();
+  } catch (e) {
+    if (!leads.size) { $("status").hidden = false; $("status").textContent = "Couldn't open the list. Check your connection, then pull down to reload. If it still fails, open the link Claude sent you again."; }
+  }
+}
+
+buildChips(); buildSections(); apply();
+setInterval(tick, 30000);
+load();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
+</script>
+</body>
+</html>
